@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Message History: {{ message.title }}</h2>
+
+<div class="mb-3">
+    <a href="{{ url_for('message_detail', id=message.id) }}" class="btn btn-secondary">Back to Message</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Version</th>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="table-info">
+                <td><strong>Current</strong></td>
+                <td>{{ message.updated_at.strftime('%b %d, %Y %H:%M') }}</td>
+                <td>{{ message.title }}</td>
+                <td><span class="badge bg-{{ 'success' if message.status == 'published' else 'warning' }}">{{ message.status.title() }}</span></td>
+                <td>-</td>
+            </tr>
+            {% for item in history %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+                <td>{{ item.title }}</td>
+                <td><span class="badge bg-{{ 'success' if item.status == 'published' else 'warning' }}">{{ item.status.title() }}</span></td>
+                <td>
+                    <a href="{{ url_for('revert_message', id=message.id, history_id=item.id) }}" 
+                       class="btn btn-warning btn-sm"
+                       onclick="return confirm('Are you sure you want to revert to this version?')">
+                        Revert
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No version history available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

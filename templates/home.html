@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>Latest Messages</h1>
+        {% for message in messages %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">{{ message.title }}</h5>
+                <p class="card-text">{{ message.content[:200] }}{% if message.content|length > 200 %}...{% endif %}</p>
+                <p class="text-muted">By {{ message.author.username }} on {{ message.created_at.strftime('%b %d, %Y') }}</p>
+                <a href="{{ url_for('message_detail', id=message.id) }}" class="btn btn-primary">Read More</a>
+            </div>
+        </div>
+        {% else %}
+        <p>No messages yet.</p>
+        {% endfor %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Board Statistics</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch('/api/stats')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('statsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Published', 'Drafts', 'Users'],
+                datasets: [{
+                    label: 'Count',
+                    data: [data.published_messages, data.draft_messages, data.total_users],
+                    backgroundColor: ['#28a745', '#ffc107', '#17a2b8']
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

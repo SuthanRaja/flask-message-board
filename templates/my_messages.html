@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>My Messages</h2>
+
+<a href="{{ url_for('create_message') }}" class="btn btn-primary mb-3">Create New Message</a>
+
+{% for message in messages %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">{{ message.title }}
+            {% if message.status == 'draft' %}
+            <span class="badge bg-warning">Draft</span>
+            {% else %}
+            <span class="badge bg-success">Published</span>
+            {% endif %}
+        </h5>
+        <p class="card-text">{{ message.content[:100] }}{% if message.content|length > 100 %}...{% endif %}</p>
+        <p class="text-muted">Created: {{ message.created_at.strftime('%b %d, %Y') }}</p>
+        <a href="{{ url_for('message_detail', id=message.id) }}" class="btn btn-primary btn-sm">View</a>
+        <a href="{{ url_for('edit_message', id=message.id) }}" class="btn btn-warning btn-sm">Edit</a>
+        <a href="{{ url_for('message_history', id=message.id) }}" class="btn btn-info btn-sm">History</a>
+    </div>
+</div>
+{% else %}
+<p>You haven't created any messages yet.</p>
+{% endfor %}
+{% endblock %}
